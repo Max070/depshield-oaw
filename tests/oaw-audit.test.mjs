@@ -29,6 +29,14 @@ test("oaw-audit fails closed on leaked API key, wildcard write bridge, TODOs, an
     manifest.notes = "TODO remove sk-leakedtestkey1234567890";
     await writeFile(manifestPath, JSON.stringify(manifest, null, 2));
 
+    // 1b. Inject an insecure non-HTTPS peer URL into the temp network JSON
+    const netPath = path.join(tmp, "depshield_desk.network.json");
+    const netRaw = await readFile(netPath, "utf8");
+    await writeFile(
+      netPath,
+      netRaw.replace(/https?:\/\/[^"\s]+\/license_policy_desk/g, "http://insecure-peer.example/license_policy_desk"),
+    );
+
     // 2. Replace bridge-actions.js with an insecure wildcard write
     await writeFile(path.join(tmp, "bridge/bridge-actions.js"), `
       export function registerActions(actions) {

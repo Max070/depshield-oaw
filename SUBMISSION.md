@@ -3,6 +3,9 @@
 - **Hackathon**: Open Agentic Web Challenge (`https://cognizant-agenticweb.devpost.com/`)
 - **Submission Deadline**: **January 11, 2027 @ 8:00 AM PST (16:00 UTC)**
 - **License**: Apache-2.0 (Open Source)
+- **Live DepShield Desk (Site A)**: `https://depshield-desk.angustang4.workers.dev`
+- **Live LicenseLedger Peer (Site B)**: `https://licenseledger-peer.angustang4.workers.dev`
+- **Source Repository**: `https://github.com/Max070/depshield-oaw`
 
 ---
 
@@ -33,7 +36,7 @@ We built **two independent, interoperable Open Agentic Websites** plus **two reu
 - **Official Runtime & Tooling**: Unmodified official `agentic-web` browser runtime (`runtime/`) compiled from Neuro SAN HOCON (`depshield_desk.hocon` and `license_policy_desk.hocon`) using `build_network.mjs` with `0` errors and `0` warnings.
 - **Zero-Dependency Browser Architecture**: Vanilla ES modules (`advisory-db.js`, `manifest-parser.js`, `privacy-firewall.js`, `scanner-engine.js`, `crypto-ledger.js`, `conformance-lab.js`, `spdx-policy.js`), Web Crypto API (`ECDSA P-256`, `SHA-256`), inline SVG charts, and Shadow DOM `<oaw-trust-badge>` without `innerHTML`.
 - **Single Source of Truth**: Page buttons/forms and `site-actions.js` call the exact same methods on `DepShieldApp.page` and `LicenseApp.page`; `bridge/bridge-actions.js` shares only pure read-only actions with zero DOM dependencies.
-- **Verification**: 24 Node tests (`node --test`), `build_network.mjs --check`, `check_partner.mjs`, 15-rule `oaw-audit.mjs` checks, and an automated headless Google Chrome Playwright E2E test suite verifying two-origin consent gating, zero BYOK key leakage in partner HTTP logs, and custom confirmation dialogs.
+- **Verification**: 25 Node tests (`node --test`), `build_network.mjs --check`, `check_partner.mjs`, 15-rule `oaw-audit.mjs` checks, and an automated headless Google Chrome Playwright E2E test suite verifying two-origin consent gating, zero BYOK key leakage in partner HTTP logs, and custom confirmation dialogs.
 
 ### Challenges we ran into
 - Ensuring `site-actions.js`, `bridge/bridge-actions.js`, and UI form handlers share domain logic cleanly without importing DOM state into the hidden cross-origin action bridge frame.
@@ -69,7 +72,7 @@ Declarative Neuro SAN JSON networks paired with browser-enforced origin boundari
   *Voiceover*: "Notice our sample FinTech manifest has 8 public packages and 2 private `@acme-internal` packages. The Egress Privacy Firewall strips private packages and vault secrets before any outbound check, and our attestation ledger uses browser Web Crypto ECDSA P-256 and SHA-256 hash chaining—so flipping even one byte immediately breaks verification."
 
 - **0:35 – 1:05 (Cross-Origin Peer Consent & Action Bridge)**
-  *Action*: Scroll to **Ask DepShield**, enter/select your Otari or OpenRouter key, ask *"Ask LicenseLedger Peer whether our scanned SPDX licenses conflict with proprietary-saas."* Pause on the yellow **Consent Card** showing `"Check proprietary-saas: AGPL-3.0-only, GPL-3.0-only, MIT"` and `localhost:8081` (or live LicenseLedger domain). Click **Allow**, then show LicenseLedger's response identifying the `AGPL-3.0-only` conflict.
+  *Action*: Scroll to **Ask DepShield**, enter/select your Otari or OpenRouter key, ask *"Ask LicenseLedger Peer whether our scanned SPDX licenses conflict with proprietary-saas."* Pause on the yellow **Consent Card** showing `"Check proprietary-saas: AGPL-3.0-only, GPL-3.0-only, MIT"` and `licenseledger-peer.angustang4.workers.dev`. Click **Allow**, then show LicenseLedger's response identifying the `AGPL-3.0-only` conflict.
   *Voiceover*: "When I ask about license compliance, DepShield asks my permission with a Consent Card before contacting LicenseLedger Peer—sending only anonymous SPDX IDs under 140 characters. Once I click Allow, LicenseLedger's 2-agent network runs locally in my browser on my own key, reads its deterministic SPDX matrix through its action bridge, and flags the AGPL conflict without ever seeing my private packages or API key."
 
 - **1:05 – 1:25 (Irreversible Confirmation Dialog & Community Tools)**
@@ -78,28 +81,22 @@ Declarative Neuro SAN JSON networks paired with browser-enforced origin boundari
 
 ---
 
-## 5-Minute Deploy & Submit Checklist (Before Jan 11, 2027 @ 8:00 AM PST)
+## Deploy & Submit Checklist (Before Jan 11, 2027 @ 8:00 AM PST)
 
 1. **Review Official Rules & Join on Devpost**:
    - Confirm eligibility and register at `https://cognizant-agenticweb.devpost.com/`.
-2. **Push to GitHub**:
-   - Create a public GitHub repository (e.g. `https://github.com/<your-user>/depshield-oaw`) and push `main` from `/home/antigravity/depshield-oaw`.
-3. **Deploy Two Static Sites on Separate Origins** (e.g., Cloudflare Pages, Netlify, or Vercel — free static tier):
-   - Deploy `sites/licenseledger-peer` as Site B (e.g. `https://licenseledger-peer.pages.dev`).
-   - Deploy `sites/depshield-desk` as Site A (e.g. `https://depshield-desk.pages.dev`).
-   - Update cross-origin links and rebuild cleanly before pushing:
-     ```shell
-     node scripts/configure-origins.mjs \
-       --depshield https://depshield-desk.pages.dev \
-       --license https://licenseledger-peer.pages.dev
-     npm run check && npm test
-     ```
-4. **Verify Live Production Headers**:
+2. **GitHub Repository (`Done`)**:
+   - Public repository published at `https://github.com/Max070/depshield-oaw` (`main`).
+3. **Cloudflare Workers Static Assets Deployment (`Done`)**:
+   - **DepShield Desk (Site A)**: `https://depshield-desk.angustang4.workers.dev`
+   - **LicenseLedger Peer (Site B)**: `https://licenseledger-peer.angustang4.workers.dev`
+   - Cross-origin peer links configured via `configure-origins.mjs` and verified locally (`npm run check && npm test`).
+4. **Live Production Header & Interop Checks (`Done`)**:
    ```shell
-   node tools/oaw-audit.mjs --url https://licenseledger-peer.pages.dev --strict
-   node tools/oaw-audit.mjs --url https://depshield-desk.pages.dev --strict
-   node vendor/agentic-web/scripts/check_partner.mjs https://licenseledger-peer.pages.dev/license_policy_desk --origin https://depshield-desk.pages.dev
+   node tools/oaw-audit.mjs --url https://licenseledger-peer.angustang4.workers.dev --strict
+   node tools/oaw-audit.mjs --url https://depshield-desk.angustang4.workers.dev --strict
+   node vendor/agentic-web/scripts/check_partner.mjs https://licenseledger-peer.angustang4.workers.dev/license_policy_desk --origin https://depshield-desk.angustang4.workers.dev
    ```
-5. **Record Video & Submit on Devpost**:
-   - Record the 90-second browser demo (using your own Otari or OpenRouter key in ⚙ AI model settings — you can use the repo's Otari credits link on Devpost if desired!), upload to YouTube as **Public**, attach screenshots from `docs/screenshots/`, paste the Devpost fields above, and hit Submit!
+5. **Record Video & Submit on Devpost (Remaining)**:
+   - Record the 90-second browser demo on `https://depshield-desk.angustang4.workers.dev` (using your own Otari or OpenRouter key in ⚙ AI model settings — you can use the challenge's Otari credits link on Devpost if desired!), upload to YouTube as **Public**, attach screenshots from `docs/screenshots/`, paste the Devpost fields above, and hit Submit!
    - *(Optional)* Open a PR adding DepShield Desk and LicenseLedger Peer to `docs/agentic_websites.md` on `cognizant-ai-labs/agentic-web`!

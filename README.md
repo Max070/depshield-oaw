@@ -2,6 +2,11 @@
 
 **DepShield** is a privacy-first, browser-native Open Agentic Web (**MVP Profile 0.3**) supply-chain vulnerability scanner, Egress Privacy Firewall, and cryptographic attestation workbench that collaborates across browser origins with **LicenseLedger**, an independent specialist SPDX policy peer — alongside two reusable open-source developer tools (`oaw-audit.mjs` and `<oaw-trust-badge>`).
 
+### Live Deployed Sites
+- **DepShield Desk (Site A)**: https://depshield-desk.angustang4.workers.dev
+- **LicenseLedger Peer (Site B)**: https://licenseledger-peer.angustang4.workers.dev
+- **Source Repository**: https://github.com/Max070/depshield-oaw
+
 ---
 
 ## Architecture

@@ -2,7 +2,7 @@
   "version": 1,
   "networks": {
     "depshield_desk": {
-      "license_policy_desk": "http://localhost:8081/license_policy_desk"
+      "license_policy_desk": "https://licenseledger-peer.angustang4.workers.dev/license_policy_desk"
     }
   }
 }

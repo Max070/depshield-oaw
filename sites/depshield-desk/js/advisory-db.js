@@ -5,8 +5,8 @@
 
 export const PARTNER_SITE = {
   name: "LicenseLedger Peer",
-  networkUrl: "http://localhost:8081/license_policy_desk",
-  pageUrl: "http://localhost:8081/",
+  networkUrl: "https://licenseledger-peer.angustang4.workers.dev/license_policy_desk",
+  pageUrl: "https://licenseledger-peer.angustang4.workers.dev/",
 };
 
 export const TARGET_LICENSES = [

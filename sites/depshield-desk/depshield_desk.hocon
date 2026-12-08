@@ -20,7 +20,7 @@
     },
 
     "link_labels": {
-        "http://localhost:8081/license_policy_desk": "LicenseLedger Peer"
+        "https://licenseledger-peer.angustang4.workers.dev/license_policy_desk": "LicenseLedger Peer"
     },
 
     "commondefs": {
@@ -92,7 +92,7 @@ How to work:
             "tools": [
                 "remediation_planner",
                 "privacy_auditor",
-                "http://localhost:8081/license_policy_desk"
+                "https://licenseledger-peer.angustang4.workers.dev/license_policy_desk"
             ]
         },
         {
