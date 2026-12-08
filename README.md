@@ -87,11 +87,22 @@ node vendor/agentic-web/scripts/check_partner.mjs http://127.0.0.1:8080/depshiel
 
 ---
 
-## Deploying to Static Hosting (Cloudflare Pages / Netlify / Vercel / GitHub Pages)
+## Deploying to Static Hosting (Cloudflare Workers Static Assets / Pages / Netlify / Vercel)
 
-Both sites are 100% static bundles with `_headers` and `vercel.json` preconfigured for `Access-Control-Allow-Origin: *` on public agent files and strict CSP on `/runtime/sandbox-worker.js` (with no `X-Frame-Options` blocking `/bridge/*`).
+Both sites are 100% static bundles with `_headers`, `.assetsignore`, and `vercel.json` preconfigured for `Access-Control-Allow-Origin: *` on public agent files and strict CSP on `/runtime/sandbox-worker.js` (with no `X-Frame-Options` blocking `/bridge/*`).
 
-Before deploying, switch the peer URLs from loopback HTTP to your production HTTPS origins and rebuild both networks in one command:
+### Cloudflare Workers Builds (Two Separate Origins)
+
+Deploy **LicenseLedger Peer** and **DepShield Desk** as two separate Cloudflare Workers connected to this repository (keeping **Root directory** as `/`):
+
+| Worker | Build command | Deploy command |
+| :--- | :--- | :--- |
+| `licenseledger-peer` | `npm run build` | `npx wrangler deploy --config wrangler.licenseledger.jsonc` |
+| `depshield-desk` | `npm run build` | `npx wrangler deploy --config wrangler.depshield.jsonc` |
+
+### Updating Cross-Origin Peer URLs for Production
+
+Once both sites have live HTTPS origins, switch the peer URLs from loopback HTTP to your production HTTPS origins and rebuild both networks in one command:
 
 ```shell
 node scripts/configure-origins.mjs \

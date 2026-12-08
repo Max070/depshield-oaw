@@ -92,3 +92,57 @@ test("oaw-audit passes live HTTP header & CORS checks against serve_site.mjs via
     procB.kill("SIGTERM");
   }
 });
+
+test("oaw-audit follows same-origin 307 redirects and rejects cross-origin redirects", async () => {
+  const siteRoot = path.join(ROOT, "sites/licenseledger-peer");
+  const makeStaticMockFetch = (bridgeMode) => async (inputUrl) => {
+    const u = new URL(String(inputUrl));
+    if (u.pathname === "/bridge/action-bridge.html") {
+      if (bridgeMode === "cross-origin") {
+        return new Response(null, {
+          status: 307,
+          headers: { location: "https://evil.example/bridge" },
+        });
+      }
+      return new Response(null, {
+        status: 307,
+        headers: { location: "/bridge/action-bridge" },
+      });
+    }
+    const rel = u.pathname === "/bridge/action-bridge"
+      ? "bridge/action-bridge.html"
+      : u.pathname.replace(/^\//, "");
+    const body = await readFile(path.join(siteRoot, rel), "utf8");
+    const headers = new Headers();
+    if ([
+      "agent-manifest.json",
+      "license_policy_desk.network.json",
+      "links.json",
+      "agent-mcp.json",
+      ".well-known/nsdeploy.json",
+      ".well-known/nsdeploy-agent.json",
+    ].includes(rel)) {
+      headers.set("access-control-allow-origin", "*");
+    }
+    if (rel === "runtime/sandbox-worker.js") {
+      headers.set("content-security-policy", "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'");
+    }
+    return new Response(body, { status: 200, headers });
+  };
+
+  const okRes = await new OawAuditor().auditUrl(
+    "https://licenseledger-peer.example",
+    makeStaticMockFetch("same-origin"),
+  );
+  assert.equal(okRes.ok, true, `Expected same-origin 307 to pass, got: ${okRes.errors.join("; ")}`);
+  assert.equal(okRes.passed, 15);
+
+  const blockedRes = await new OawAuditor().auditUrl(
+    "https://licenseledger-peer.example",
+    makeStaticMockFetch("cross-origin"),
+  );
+  assert.equal(blockedRes.ok, false);
+  const failedIds = new Set(blockedRes.checks.filter((c) => !c.passed).map((c) => c.id));
+  assert.ok(failedIds.has("R13-bridge-valid"));
+});
+

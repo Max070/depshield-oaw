@@ -175,18 +175,30 @@ export class OawAuditor {
     }
 
     const fetchChecked = async (rel, headersNeeded = {}) => {
-      const url = `${baseUrl}/${rel.replace(/^\//, "")}`;
-      let res;
-      try {
-        res = await fetchImpl(url, {
-          headers: { Origin: "https://auditor.example" },
-          redirect: "manual",
-        });
-      } catch (err) {
-        return { ok: false, url, error: err.message };
+      let current = `${baseUrl}/${rel.replace(/^\//, "")}`;
+      for (let hop = 0; hop <= 5; hop += 1) {
+        let res;
+        try {
+          res = await fetchImpl(current, {
+            headers: { Origin: "https://auditor.example", ...headersNeeded },
+            redirect: "manual",
+          });
+        } catch (err) {
+          return { ok: false, url: current, error: err.message };
+        }
+        const location = res.headers?.get("location");
+        if (res.status >= 300 && res.status <= 399 && location) {
+          const next = new URL(location, current).href;
+          if (new URL(next).origin !== new URL(current).origin) {
+            return { ok: false, status: res.status, url: current, error: `Cross-origin redirect to ${next}` };
+          }
+          current = next;
+          continue;
+        }
+        const text = await res.text();
+        return { ok: res.status === 200, status: res.status, url: current, headers: res.headers, text };
       }
-      const text = await res.text();
-      return { ok: res.status === 200, status: res.status, url, headers: res.headers, text };
+      return { ok: false, status: 310, url: current, error: "Too many redirects" };
     };
 
     const mRes = await fetchChecked("agent-manifest.json");

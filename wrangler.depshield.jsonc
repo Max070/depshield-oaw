@@ -1,0 +1,7 @@
+{
+  "name": "depshield-desk",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./sites/depshield-desk"
+  }
+}
