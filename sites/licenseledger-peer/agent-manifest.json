@@ -1,0 +1,79 @@
+{
+  "brand": "LicenseLedger Peer",
+  "networks": [
+    {
+      "name": "license_policy_desk",
+      "front_man": "policy_advisor",
+      "hocon": "./license_policy_desk.network.json",
+      "description": "Deterministic SPDX license compatibility and obligation auditor (callable Open Agentic Web peer).",
+      "tags": [
+        "agentified-website",
+        "spdx",
+        "license-compliance"
+      ],
+      "sample_queries": [
+        "Check MIT, Apache-2.0, MPL-2.0, and AGPL-3.0-only for proprietary-saas distribution.",
+        "What obligations does AGPL-3.0-only carry for a hosted service?",
+        "Switch the evaluator to commercial-onprem distribution."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page/bridge read-only policy actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "license_policy_desk",
+    "front_man": "policy_advisor",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1c4368"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "license_policy_desk",
+        "front_man": "policy_advisor",
+        "aliases": [
+          "license_policy_desk",
+          "policy_advisor"
+        ],
+        "url": "license_policy_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_policy_catalog",
+      "evaluate_license_matrix",
+      "get_license_obligations",
+      "select_distribution_model"
+    ]
+  }
+}

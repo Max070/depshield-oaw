@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "depshield_desk",
+      "front_man": "security_triage_lead",
+      "aliases": [
+        "depshield_desk",
+        "security_triage_lead"
+      ],
+      "url": "depshield_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

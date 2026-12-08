@@ -1,0 +1,20 @@
+{
+  "name": "depshield-oaw",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DepShield & LicenseLedger: Privacy-first supply-chain security + cross-origin SPDX license compliance built for the Open Agentic Web Challenge (MVP Profile 0.3), plus reusable community Trust Badge and OAW Conformance Auditor CLI.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "node vendor/agentic-web/scripts/build_network.mjs sites/licenseledger-peer/license_policy_desk.hocon --manifest sites/licenseledger-peer/agent-manifest.json && node vendor/agentic-web/scripts/build_network.mjs sites/depshield-desk/depshield_desk.hocon --manifest sites/depshield-desk/agent-manifest.json",
+    "check": "node vendor/agentic-web/scripts/build_network.mjs sites/licenseledger-peer/license_policy_desk.hocon --manifest sites/licenseledger-peer/agent-manifest.json --check && node vendor/agentic-web/scripts/build_network.mjs sites/depshield-desk/depshield_desk.hocon --manifest sites/depshield-desk/agent-manifest.json --check",
+    "test": "node --test \"sites/licenseledger-peer/tests/*.test.mjs\" \"sites/depshield-desk/tests/*.test.mjs\" \"tests/*.test.mjs\"",
+    "audit": "node tools/oaw-audit.mjs --dir sites/licenseledger-peer && node tools/oaw-audit.mjs --dir sites/depshield-desk",
+    "serve": "node scripts/serve-all.mjs",
+    "e2e": "python3 tests/e2e/verify_browser.py",
+    "configure-origins": "node scripts/configure-origins.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DepShield Desk — Privacy-First Open Agentic Supply-Chain Workbench</title>
+    <meta name="description" content="Browser-native CVE scanner, Egress Privacy Firewall, cross-origin SPDX license auditor, and ECDSA P-256 attestation ledger built for the Open Agentic Web (MVP Profile 0.3).">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assistant.css">
+    <script type="module" src="oaw-trust-badge.js"></script>
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <div class="masthead-top">
+          <div>
+            <p class="eyebrow">OPEN AGENTIC WEB · MVP PROFILE 0.3 · SUPPLY-CHAIN SECURITY DESK</p>
+            <h1>DepShield Desk</h1>
+            <p class="subtitle">Scan software manifests in your browser behind an active Egress Privacy Firewall, consult independent SPDX peer agents after explicit consent, and seal ECDSA P-256 security attestations.</p>
+          </div>
+          <div class="privacy-chip" role="status">
+            <strong>Egress Privacy Firewall Active</strong>
+            <span>Private packages, emails &amp; BYOK keys never leave this browser</span>
+          </div>
+        </div>
+        <div class="badge-slot">
+          <oaw-trust-badge manifest="./agent-manifest.json" accent="#14533C"></oaw-trust-badge>
+        </div>
+        <nav class="tab-bar" role="tablist" aria-label="DepShield Workbench Sections">
+          <button type="button" id="tab-btn-workbench" role="tab" aria-selected="true" aria-controls="panel-workbench" class="tab-btn active">Scan &amp; Triage Workbench</button>
+          <button type="button" id="tab-btn-privacy" role="tab" aria-selected="false" aria-controls="panel-privacy" class="tab-btn">Privacy Vault &amp; Firewall</button>
+          <button type="button" id="tab-btn-attestations" role="tab" aria-selected="false" aria-controls="panel-attestations" class="tab-btn">Cryptographic Attestations</button>
+          <button type="button" id="tab-btn-conformance" role="tab" aria-selected="false" aria-controls="panel-conformance" class="tab-btn">Spec §6 Conformance Lab</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main-layout">
+      <div id="panel-workbench" role="tabpanel" aria-labelledby="tab-btn-workbench" class="tab-panel">
+        <section class="card" aria-labelledby="scanner-heading">
+          <div class="section-head">
+            <div>
+              <h2 id="scanner-heading">Dependency Manifest Scanner</h2>
+              <p id="osv-status-badge" class="muted">Source: deterministic-local · scanning public dependencies</p>
+            </div>
+            <span id="scan-version" class="mono-meta">State v1</span>
+          </div>
+
+          <form id="scan-form" class="controls-form" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="sample-select">Sample Project Manifest</label>
+                <select id="sample-select" name="sampleId"></select>
+              </div>
+              <div class="field">
+                <label for="target-license-select">Target Outbound Distribution License</label>
+                <select id="target-license-select" name="targetLicense"></select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="manifest-input">Manifest Source (package.json, requirements.txt, Cargo.toml, or go.mod)</label>
+              <textarea id="manifest-input" name="manifestText" rows="8"></textarea>
+            </div>
+
+            <div class="actions-bar">
+              <button type="submit" id="run-scan-btn" class="btn-primary">Run Vulnerability Scan</button>
+              <label class="checkbox-inline" for="live-osv-checkbox">
+                <input type="checkbox" id="live-osv-checkbox" name="liveOsv">
+                <span>Query live OSV.dev API (public packages only; private prefixes stripped)</span>
+              </label>
+            </div>
+            <p id="scan-error" class="form-error" role="alert" hidden></p>
+          </form>
+        </section>
+
+        <section class="kpi-grid" aria-label="Vulnerability summary metrics">
+          <article class="kpi-card">
+            <span class="kpi-label">Packages Parsed</span>
+            <strong id="kpi-total-pkgs" class="kpi-num">—</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Private Kept Local</span>
+            <strong id="kpi-private-redacted" class="kpi-num ok-num">—</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Critical + High CVEs</span>
+            <strong id="kpi-crit-high" class="kpi-num bad-num">—</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Composite Risk Score</span>
+            <strong id="kpi-risk-score" class="kpi-num">—</strong>
+          </article>
+        </section>
+
+        <div class="split-grid">
+          <section class="card" aria-labelledby="chart-heading">
+            <h2 id="chart-heading">Severity Distribution</h2>
+            <div id="severity-chart" class="chart-wrap"></div>
+            <div class="peer-box">
+              <h3>Cross-Origin SPDX Policy Peer</h3>
+              <p id="peer-summary-text" class="muted"></p>
+              <p class="muted">Partner Desk: <a id="partner-site-link" href="http://localhost:8081/" target="_blank" rel="noopener noreferrer">LicenseLedger Peer</a></p>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="remediation-heading">
+            <h2 id="remediation-heading">Minimal-Diff Remediation Plan</h2>
+            <p class="muted">Recommended deterministic target versions separated into safe patch/minor upgrades and major updates.</p>
+            <pre id="remediation-preview" class="code-box"></pre>
+          </section>
+        </div>
+
+        <section class="card" aria-labelledby="findings-heading">
+          <h2 id="findings-heading">Public Package Vulnerability Ledger</h2>
+          <div class="table-scroll">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>Package</th>
+                  <th>Advisory</th>
+                  <th>Severity</th>
+                  <th>Fixed Version</th>
+                  <th>SPDX</th>
+                  <th>Summary</th>
+                </tr>
+              </thead>
+              <tbody id="findings-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div id="panel-privacy" role="tabpanel" aria-labelledby="tab-btn-privacy" class="tab-panel" hidden>
+        <section class="card" aria-labelledby="vault-heading">
+          <h2 id="vault-heading">Browser-Local Privacy Vault &amp; Egress Firewall</h2>
+          <p class="muted">Values below remain strictly in your browser. Neither external APIs, peer agent sites, nor LLM read tools ever receive your internal repository slug, officer email, ticket ID, or private-prefixed packages.</p>
+
+          <form id="vault-form" class="controls-form" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="vault-repo-input">Internal Repository Slug (Sealed Locally)</label>
+                <input type="text" id="vault-repo-input" name="repoSlug">
+              </div>
+              <div class="field">
+                <label for="vault-email-input">Security Officer Email (Sealed Locally)</label>
+                <input type="email" id="vault-email-input" name="securityOfficerEmail">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="vault-ticket-input">Internal Change Ticket (Sealed Locally)</label>
+                <input type="text" id="vault-ticket-input" name="internalTicketId">
+              </div>
+              <div class="field">
+                <label for="vault-prefixes-input">Private Package Prefixes (comma-separated)</label>
+                <input type="text" id="vault-prefixes-input" name="privatePrefixes">
+              </div>
+            </div>
+            <div class="actions-bar">
+              <button type="submit" id="save-vault-btn" class="btn-primary">Save Vault &amp; Re-Filter</button>
+              <span id="vault-status" class="muted" role="status"></span>
+            </div>
+          </form>
+        </section>
+
+        <div class="split-grid">
+          <section class="card" aria-labelledby="egress-allow-heading">
+            <h2 id="egress-allow-heading">Sanitized Outbound Payloads</h2>
+            <p class="muted">Only these anonymized values are permitted across origin boundaries after approval.</p>
+            <pre id="firewall-public-preview" class="code-box"></pre>
+          </section>
+          <section class="card" aria-labelledby="egress-block-heading">
+            <h2 id="egress-block-heading">Redacted Local-Only Context</h2>
+            <p class="muted">Blocked from OSV queries, LicenseLedger peer requests, and AI read tools.</p>
+            <pre id="firewall-private-preview" class="code-box"></pre>
+          </section>
+        </div>
+
+        <section class="card" aria-labelledby="egress-log-heading">
+          <h2 id="egress-log-heading">Egress Audit Trail</h2>
+          <div class="table-scroll">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>UTC Time</th>
+                  <th>Destination</th>
+                  <th>Policy Action</th>
+                  <th>Counts</th>
+                  <th>Sanitized Preview</th>
+                </tr>
+              </thead>
+              <tbody id="egress-log-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div id="panel-attestations" role="tabpanel" aria-labelledby="tab-btn-attestations" class="tab-panel" hidden>
+        <section class="card" aria-labelledby="seal-heading">
+          <h2 id="seal-heading">Seal Cryptographic Security Attestation</h2>
+          <p class="muted">Creates an irreversible browser-signed ECDSA P-256 + SHA-256 hash-chained attestation and CycloneDX 1.5 VEX artifact. When invoked by the AI assistant, a custom confirmation dialog shows the exact call first.</p>
+
+          <form id="seal-form" class="controls-form" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="seal-auditor-input">Auditor Name</label>
+                <input type="text" id="seal-auditor-input" name="auditorName" maxlength="80" placeholder="e.g., Jordan Vance">
+              </div>
+              <div class="field">
+                <label for="seal-env-select">Release Environment</label>
+                <select id="seal-env-select" name="environment"></select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="seal-note-input">Triage Note (optional, max 240 chars; no API keys)</label>
+              <input type="text" id="seal-note-input" name="note" maxlength="240" placeholder="Approved after patch remediation review">
+            </div>
+            <div class="actions-bar">
+              <button type="submit" id="seal-submit-btn" class="btn-primary">Seal &amp; Sign Attestation</button>
+              <button type="button" id="verify-chain-btn" class="btn-secondary">Verify Chain</button>
+              <button type="button" id="tamper-test-btn" class="btn-secondary">Tamper Test (Flip 1 Byte)</button>
+              <button type="button" id="restore-chain-btn" class="btn-secondary">Restore Sealed Payload</button>
+            </div>
+            <p id="seal-error" class="form-error" role="alert" hidden></p>
+          </form>
+
+          <p id="chain-status-banner" class="chain-banner" role="status">0 sealed attestation(s) in browser ledger.</p>
+          <div id="attestations-list" class="attestations-list"></div>
+        </section>
+      </div>
+
+      <div id="panel-conformance" role="tabpanel" aria-labelledby="tab-btn-conformance" class="tab-panel" hidden>
+        <section class="card" aria-labelledby="conf-heading">
+          <div class="section-head">
+            <div>
+              <h2 id="conf-heading">Live Open Agentic Web MVP 0.3 §6 Conformance Lab</h2>
+              <p id="conformance-summary" class="muted">Click "Run §6 Conformance Suite" to verify live runtime, manifest, peer policy, firewall, and fail-closed controls.</p>
+            </div>
+            <button type="button" id="run-conformance-btn" class="btn-primary">Run §6 Conformance Suite</button>
+          </div>
+          <ul id="conformance-list" class="conformance-list"></ul>
+        </section>
+      </div>
+
+      <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask DepShield</h2>
+        <p>I can inspect public scan findings, isolate private packages, plan safe dependency upgrades, ask LicenseLedger Peer about SPDX compatibility after your consent, and prepare a signed security attestation for your confirmation.</p>
+        <p class="assistant-note">Your messages and sanitized public scan data go to the LLM provider you choose in settings below. Private-prefixed packages and your Privacy Vault stay in this browser. You confirm anything that cannot be undone before it happens.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>DepShield Desk · Open Agentic Web Challenge · <a href="./agent-manifest.json">agent-manifest.json</a> · <a href="./depshield_desk.network.json">depshield_desk.network.json</a> · <a href="./links.json">links.json</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

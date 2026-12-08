@@ -1,0 +1,85 @@
+{
+  "brand": "DepShield Desk",
+  "networks": [
+    {
+      "name": "depshield_desk",
+      "front_man": "security_triage_lead",
+      "hocon": "./depshield_desk.network.json",
+      "description": "Privacy-first dependency vulnerability triage, Egress Privacy Firewall, cross-origin SPDX check, and ECDSA P-256 attestation workbench.",
+      "tags": [
+        "agentified-website",
+        "security",
+        "supply-chain",
+        "privacy-firewall"
+      ],
+      "sample_queries": [
+        "Summarize current scan findings and how many private packages were kept local.",
+        "Ask LicenseLedger Peer whether our scanned SPDX licenses conflict with proprietary-saas.",
+        "Seal a production security attestation after showing me the confirmation details."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8081"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Closed allowlist permitting only the independent LicenseLedger Peer origin."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "depshield_desk",
+    "front_man": "security_triage_lead",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#14533c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "depshield_desk",
+        "front_man": "security_triage_lead",
+        "aliases": [
+          "depshield_desk",
+          "security_triage_lead"
+        ],
+        "url": "depshield_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_scan_state",
+      "check_package_advisories",
+      "load_sample_manifest",
+      "run_vulnerability_scan",
+      "set_target_license",
+      "plan_remediation",
+      "seal_security_attestation"
+    ]
+  }
+}

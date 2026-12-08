@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "license_policy_desk",
+      "front_man": "policy_advisor",
+      "aliases": [
+        "license_policy_desk",
+        "policy_advisor"
+      ],
+      "url": "license_policy_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

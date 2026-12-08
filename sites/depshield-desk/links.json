@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "networks": {
+    "depshield_desk": {
+      "license_policy_desk": "http://localhost:8081/license_policy_desk"
+    }
+  }
+}

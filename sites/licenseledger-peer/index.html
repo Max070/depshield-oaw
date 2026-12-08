@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LicenseLedger — Open Agentic SPDX Policy Peer</title>
+    <meta name="description" content="Deterministic SPDX license compatibility and obligation auditor built as a callable Open Agentic Web peer (MVP Profile 0.3).">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assistant.css">
+    <script type="module" src="oaw-trust-badge.js"></script>
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="container masthead-inner">
+        <div class="brand-block">
+          <p class="eyebrow">OPEN AGENTIC WEB · CALLABLE POLICY PEER</p>
+          <h1>LicenseLedger</h1>
+          <p class="subtitle">Deterministic SPDX compatibility matrix, copyleft boundary detector, and notice obligation ledger across 18 licenses and 5 distribution models.</p>
+        </div>
+        <div class="badge-slot">
+          <oaw-trust-badge manifest="./agent-manifest.json" accent="#1C4368"></oaw-trust-badge>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-layout">
+      <section class="card workbench-controls" aria-labelledby="controls-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="controls-heading">Policy Matrix Evaluator</h2>
+            <p id="dist-summary" class="muted">Closed-source network-accessible SaaS product. Network copyleft licenses trigger disclosure obligations.</p>
+          </div>
+          <span id="policy-version" class="mono-meta">Policy Matrix v1</span>
+        </div>
+
+        <form id="policy-form" class="controls-form" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="dist-select">Outbound Distribution Model</label>
+              <select id="dist-select" name="distributionModel"></select>
+            </div>
+            <div class="field">
+              <label for="inspect-select">Inspect License Obligations</label>
+              <select id="inspect-select" name="inspectLicense"></select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="spdx-input">Inbound Dependency SPDX Licenses (comma-separated)</label>
+            <textarea id="spdx-input" name="licenses" rows="2" placeholder="MIT, Apache-2.0, MPL-2.0, GPL-3.0-only, AGPL-3.0-only"></textarea>
+          </div>
+
+          <div class="actions-bar">
+            <button type="submit" id="evaluate-btn" class="btn-primary">Evaluate Matrix</button>
+            <button type="button" id="preset-saas-btn" class="btn-secondary">Load SaaS Risk Sample</button>
+            <button type="button" id="preset-clean-btn" class="btn-secondary">Load Permissive Sample</button>
+          </div>
+          <p id="policy-error" class="form-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="kpi-grid" aria-label="Compatibility summary counts">
+        <article class="kpi-card">
+          <span class="kpi-label">Overall Verdict</span>
+          <strong id="matrix-status" class="kpi-status">Copyleft / Redistribution Conflict Detected</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Compatible</span>
+          <strong id="count-compatible" class="kpi-num">2</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Conditional</span>
+          <strong id="count-conditional" class="kpi-num">2</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Conflicts</span>
+          <strong id="count-conflict" class="kpi-num conflict-num">1</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Manual Review</span>
+          <strong id="count-review" class="kpi-num">0</strong>
+        </article>
+      </section>
+
+      <div class="split-grid">
+        <section class="card" aria-labelledby="breakdown-heading">
+          <h2 id="breakdown-heading">Verdict Breakdown</h2>
+          <div id="matrix-chart" class="chart-wrap"></div>
+          <h3>Consolidated Attribution &amp; Notice Checklist</h3>
+          <ul id="notice-list" class="checklist"></ul>
+        </section>
+
+        <section class="card" aria-labelledby="obligation-title">
+          <h2 id="obligation-title">AGPL-3.0-only — GNU Affero General Public License v3.0 only</h2>
+          <p id="obligation-meta" class="mono-meta"></p>
+          <p id="obligation-notes" class="muted"></p>
+          <h3>Key Obligations</h3>
+          <ul id="obligation-items" class="checklist"></ul>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="table-heading">
+        <div class="section-head">
+          <h2 id="table-heading">License Evaluation Ledger</h2>
+          <p class="muted">Click any SPDX identifier to inspect its clause obligations. Deterministic SPDX matrix; informational only, not legal advice.</p>
+        </div>
+        <div class="table-scroll">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>SPDX Identifier</th>
+                <th>Category</th>
+                <th>Verdict</th>
+                <th>Network Copyleft</th>
+                <th>Policy Rationale</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask LicenseLedger</h2>
+        <p>I can evaluate SPDX compatibility across distribution models, explain license notice obligations, and switch the active outbound distribution model when you ask.</p>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens. Other Open Agentic Websites can also call this peer's read-only matrix via its action bridge.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>LicenseLedger Peer · Open Agentic Web MVP Profile 0.3 · <a href="./agent-manifest.json">agent-manifest.json</a> · <a href="./license_policy_desk.network.json">license_policy_desk.network.json</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
